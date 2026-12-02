@@ -47,6 +47,24 @@ jobs:
       - name: Dependency vulnerability audit
         run: pip-audit -r requirements.txt
 
+  dbt-parse:
+    name: dbt project validation
+    runs-on: ubuntu-latest
+    env:
+      # Parsing needs no database connection; a placeholder satisfies the profile.
+      PGPASSWORD: parse-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Parse dbt project (models, refs, tests)
+        run: dbt parse --project-dir dbt --profiles-dir dbt
+
   sql-schema:
     name: Warehouse schema check
     runs-on: ubuntu-latest

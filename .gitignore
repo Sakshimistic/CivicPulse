@@ -22,3 +22,9 @@ Thumbs.db
 *.pem
 *.key
 ~$*
+
+# dbt artifacts
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/

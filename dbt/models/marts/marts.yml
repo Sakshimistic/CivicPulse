@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: mart_monthly_volume
+    columns:
+      - name: year_month
+        tests: [unique, not_null]
+      - name: requests
+        tests: [not_null]
+  - name: mart_department_scorecard
+    columns:
+      - name: department_name
+        tests: [unique, not_null]
+  - name: mart_resolution_by_category
+    columns:
+      - name: category
+        tests: [unique, not_null]
+      - name: median_hours
+        tests: [not_null]
+  - name: mart_backlog_age
+    columns:
+      - name: age_bucket
+        tests: [unique, not_null]
+  - name: mart_district_volume
+    columns:
+      - name: district_label
+        tests: [unique, not_null]

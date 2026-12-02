@@ -1,0 +1,70 @@
+version: 2
+
+sources:
+  - name: warehouse
+    description: Star schema loaded by database/load_postgres.py from the cleaned 311 data.
+    schema: civicpulse
+    tables:
+      - name: fact_service_request
+        description: One row per 311 service request.
+        columns:
+          - name: case_id
+            tests: [unique, not_null]
+          - name: objectid
+            tests: [unique, not_null]
+          - name: case_status
+            tests:
+              - accepted_values:
+                  arguments:
+                    values: ["OPEN", "CLOSED"]
+          - name: opened_date_key
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_date')
+                    field: date_key
+          - name: department_key
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_department')
+                    field: department_key
+          - name: issue_type_key
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_issue_type')
+                    field: issue_type_key
+          - name: district_key
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_council_district')
+                    field: district_key
+          - name: channel_key
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_source_channel')
+                    field: channel_key
+      - name: dim_date
+        columns:
+          - name: date_key
+            tests: [unique, not_null]
+      - name: dim_department
+        columns:
+          - name: department_key
+            tests: [unique, not_null]
+      - name: dim_issue_type
+        columns:
+          - name: issue_type_key
+            tests: [unique, not_null]
+      - name: dim_council_district
+        columns:
+          - name: district_key
+            tests: [unique, not_null]
+      - name: dim_source_channel
+        columns:
+          - name: channel_key
+            tests: [unique, not_null]
+      - name: etl_load_log
