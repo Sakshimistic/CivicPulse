@@ -59,7 +59,7 @@ def psql_env():
 
 def run_psql(args, dbname, stdin_text=None):
     cmd = [PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", dbname, *args]
-    result = subprocess.run(cmd, env=psql_env(), input=stdin_text, capture_output=True, text=True, encoding="utf-8")
+    result = subprocess.run(cmd, env=psql_env(), input=stdin_text, capture_output=True, text=True, encoding="utf-8", check=False)
     if result.returncode != 0:
         sys.exit(f"psql failed:\n{result.stderr}")
     return result.stdout.strip()
@@ -110,7 +110,7 @@ def main():
     df = pd.read_parquet(DATA_FILE)
     print("Rows to load:", len(df))
 
-    manifest_path = sorted(RAW_ROOT.glob("extraction_*"))[-1] / "manifest.json"
+    manifest_path = max(RAW_ROOT.glob("extraction_*")) / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     snapshot_ts = pd.to_datetime(manifest["extraction_timestamp_utc"], format="%Y%m%d_%H%M%S", utc=True)
     # Layer's ReportStartingDate (2025-11-07), as local midnight; matches in_report_window in clean_311.py

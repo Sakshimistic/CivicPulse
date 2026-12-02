@@ -1,8 +1,9 @@
 
-import requests
 import json
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
+
+import requests
 
 # 1. API endpoints
 BASE_URL = (
@@ -69,7 +70,7 @@ features = data.get("features", [])
 print("Records retrieved:", len(features))
 
 # 5. Save original API response
-timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
 
 output_file = RAW_DIR / f"311_raw_{timestamp}.json"
 

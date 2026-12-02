@@ -1,8 +1,7 @@
 import json
-import pandas as pd
-
 from pathlib import Path
 
+import pandas as pd
 
 DATA_DIR = Path("data/raw/311/extraction_20261113_215950")
 
@@ -112,10 +111,10 @@ print("\nBy category (rate %):")
 print((df.groupby("Category", dropna=False)["desc_missing"].mean() * 100).round(1).sort_values(ascending=False))
 
 print("\nBy source channel (rate %):")
-print((df.groupby("SourceID", dropna=False)["desc_missing"].agg(["mean", "size"])
+print(df.groupby("SourceID", dropna=False)["desc_missing"].agg(["mean", "size"])
        .assign(mean=lambda x: (x["mean"] * 100).round(1))
        .sort_values("size", ascending=False)
-       .head(10)))
+       .head(10))
 
 print("\nBy opened year (rate %):")
 print((df.groupby(df["OpenedDateTime"].dt.year)["desc_missing"].mean() * 100).round(1))

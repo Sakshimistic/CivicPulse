@@ -1,8 +1,7 @@
 import json
-import pandas as pd
-
 from pathlib import Path
 
+import pandas as pd
 
 # Location of our extracted data
 DATA_DIR = Path(

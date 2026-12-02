@@ -15,3 +15,10 @@ data/processed/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# More secrets / local files
+.env.*
+!.env.example
+*.pem
+*.key
+~$*

@@ -1,6 +1,7 @@
 
-import requests
 import json
+
+import requests
 
 BASE_URL = (
     "https://services.arcgis.com/g1fRTDLeMgspWrYp/"

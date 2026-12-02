@@ -42,9 +42,11 @@ def main():
 
     for sql_file in sorted(QUERY_DIR.glob("*.sql")):
         csv_path = OUT_DIR / f"{sql_file.stem}.csv"
-        run = lambda extra: subprocess.run(
-            [psql, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", db, "-f", str(sql_file), *extra],
-            env=env, capture_output=True, text=True, encoding="utf-8")
+        def run(extra, path=sql_file):
+            return subprocess.run(
+                [psql, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", db, "-f", str(path), *extra],
+                env=env, capture_output=True, text=True, encoding="utf-8", check=False)
+
         csv_result = run(["--csv"])
         if csv_result.returncode != 0:
             sys.exit(f"{sql_file.name} failed:\n{csv_result.stderr}")
