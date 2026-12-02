@@ -25,6 +25,8 @@ load_dotenv()
 SCHEMA_FILE = Path("database/schema.sql")
 DATA_FILE = Path("data/processed/311/311_enriched.parquet")
 RAW_ROOT = Path("data/raw/311")
+DISTRICT_GEO_FILE = Path("data/processed/311/311_district_geo.parquet")
+NOAA_DIR = Path("data/raw/noaa")
 
 CHANNEL_LABELS = {
     "voice_in": "Phone (inbound)", "voice_out": "Phone (outbound)", "web": "Web",
@@ -94,6 +96,23 @@ def build_dim_date(start, end):
     })
 
 
+def build_dim_weather():
+    raw = pd.read_csv(max(NOAA_DIR.glob("daily_*.csv")), parse_dates=["DATE"])
+    out = pd.DataFrame({
+        "date_key": raw["DATE"].dt.strftime("%Y%m%d").astype(int),
+        "station_id": raw["STATION"],
+        "precip_in": raw["PRCP"],
+        "temp_max_f": raw["TMAX"],
+        "temp_min_f": raw["TMIN"],
+        "temp_mean_f": ((raw["TMAX"] + raw["TMIN"]) / 2).round(1),
+        "wind_avg_mph": raw["AWND"],
+        "is_rain_day": raw["PRCP"] >= 0.01,
+        "had_thunder": raw["WT03"].fillna(0) > 0,
+        "had_fog": raw["WT08"].fillna(0) > 0,
+    })
+    return out
+
+
 def write_csv(frame, folder, name):
     path = folder / f"{name}.csv"
     frame.to_csv(path, index=False, na_rep="\\N")
@@ -147,12 +166,18 @@ def main():
     issue_map = {(r.category, r.reason_name, r.type_name): r.issue_type_key for r in dim_issue.itertuples()}
     df["issue_type_key"] = [issue_map[k] for k in zip(df["category"], df["reason_name"], df["type_name"])]
     df["district_key"] = df["council_district"]
+    geo = pd.read_parquet(DISTRICT_GEO_FILE).rename(columns={"district_geo": "district_geo_key"})
+    df = df.merge(geo, on="case_id", how="left", validate="one_to_one")
+    if df["district_geo_key"].isna().any():
+        sys.exit("district_geo missing for some rows; run transformations/pandas/assign_districts_311.py")
+    df["district_geo_key"] = df["district_geo_key"].astype(int)
+    dim_weather = build_dim_weather()
 
     fact_cols = {
         "case_id": "case_id", "objectid": "objectid",
         "opened_date_key": "opened_date_key", "closed_date_key": "closed_date_key",
         "department_key": "department_key", "issue_type_key": "issue_type_key",
-        "district_key": "district_key", "channel_key": "channel_key",
+        "district_key": "district_key", "district_geo_key": "district_geo_key", "channel_key": "channel_key",
         "opened_ts": "opened_utc", "closed_ts": "closed_utc", "sla_ts": "sla_utc",
         "opened_hour": "opened_hour", "case_status": "case_status",
         "is_late_source": "is_late_source", "resolution_hours": "resolution_hours",
@@ -172,6 +197,7 @@ def main():
         for table, frame in [
             ("dim_date", dim_date), ("dim_department", dim_department), ("dim_issue_type", dim_issue),
             ("dim_council_district", dim_district), ("dim_source_channel", dim_channel),
+            ("dim_weather_daily", dim_weather),
             ("fact_service_request", fact),
         ]:
             script.append(copy_command(table, list(frame.columns), write_csv(frame, folder, table)))
@@ -209,7 +235,7 @@ def main():
     print("Loaded fact rows:", loaded)
     print("Open requests:", open_n)
     print(f"Median resolution hours (window cohort): SQL {median_sql:.3f} | pandas {median_pd:.3f}")
-    for table in ("dim_date", "dim_department", "dim_issue_type", "dim_council_district", "dim_source_channel"):
+    for table in ("dim_date", "dim_department", "dim_issue_type", "dim_council_district", "dim_source_channel", "dim_weather_daily"):
         print(table, query(DBNAME, f"SELECT count(*) FROM civicpulse.{table}"))
 
 

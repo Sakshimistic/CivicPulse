@@ -61,6 +61,20 @@ CREATE TABLE dim_source_channel (
     channel_label   text NOT NULL
 );
 
+-- Daily weather from NOAA GHCN-Daily, San Antonio International Airport (one station, a coarse citywide proxy).
+CREATE TABLE dim_weather_daily (
+    date_key        integer PRIMARY KEY REFERENCES dim_date (date_key),
+    station_id      text NOT NULL,
+    precip_in       numeric(6, 2),
+    temp_max_f      numeric(5, 1),
+    temp_min_f      numeric(5, 1),
+    temp_mean_f     numeric(5, 1),          -- (max + min) / 2, computed; the source TAVG is empty
+    wind_avg_mph    numeric(5, 1),
+    is_rain_day     boolean,                -- precip of 0.01 in or more
+    had_thunder     boolean,
+    had_fog         boolean
+);
+
 -- ---------------------------------------------------------------------------
 -- Fact table
 -- ---------------------------------------------------------------------------
@@ -72,7 +86,8 @@ CREATE TABLE fact_service_request (
     closed_date_key      integer  REFERENCES dim_date (date_key),
     department_key       integer  NOT NULL REFERENCES dim_department (department_key),
     issue_type_key       integer  NOT NULL REFERENCES dim_issue_type (issue_type_key),
-    district_key         smallint NOT NULL REFERENCES dim_council_district (district_key),
+    district_key         smallint NOT NULL REFERENCES dim_council_district (district_key),   -- as recorded in the source
+    district_geo_key     smallint NOT NULL REFERENCES dim_council_district (district_key),   -- from official polygons; 0 = outside all districts
     channel_key          integer  NOT NULL REFERENCES dim_source_channel (channel_key),
 
     opened_ts            timestamptz NOT NULL,                -- true UTC (derived from local wall-clock time)

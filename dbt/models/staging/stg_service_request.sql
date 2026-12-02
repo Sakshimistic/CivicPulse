@@ -16,7 +16,8 @@ select
     it.category,
     it.reason_name,
     it.type_name,
-    cd.district_label,
+    cd.district_label,                      -- as recorded in the source (0 = Unassigned)
+    cg.district_label as district_geo_label, -- from official boundary polygons
     sc.channel_label,
     f.latitude,
     f.longitude
@@ -25,4 +26,5 @@ join {{ source('warehouse', 'dim_date') }} d              on d.date_key = f.open
 join {{ source('warehouse', 'dim_department') }} dep      on dep.department_key = f.department_key
 join {{ source('warehouse', 'dim_issue_type') }} it       on it.issue_type_key = f.issue_type_key
 join {{ source('warehouse', 'dim_council_district') }} cd on cd.district_key = f.district_key
+join {{ source('warehouse', 'dim_council_district') }} cg on cg.district_key = f.district_geo_key
 join {{ source('warehouse', 'dim_source_channel') }} sc    on sc.channel_key = f.channel_key

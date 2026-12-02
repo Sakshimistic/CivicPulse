@@ -41,6 +41,13 @@ sources:
                   arguments:
                     to: source('warehouse', 'dim_council_district')
                     field: district_key
+          - name: district_geo_key
+            tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_council_district')
+                    field: district_key
           - name: channel_key
             tests:
               - relationships:
@@ -67,4 +74,15 @@ sources:
         columns:
           - name: channel_key
             tests: [unique, not_null]
+      - name: dim_weather_daily
+        description: NOAA daily weather, San Antonio International Airport (one station, a coarse proxy).
+        columns:
+          - name: date_key
+            tests:
+              - unique
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_date')
+                    field: date_key
       - name: etl_load_log

@@ -1,7 +1,7 @@
 
 import json
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -20,7 +20,7 @@ QUERY_URL = f"{BASE_URL}/query"
 BATCH_SIZE = 2000
 
 # Create a unique folder for this extraction
-timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 OUTPUT_DIR = Path("data/raw/311") / f"extraction_{timestamp}"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

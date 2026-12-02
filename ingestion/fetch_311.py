@@ -1,6 +1,6 @@
 
 import json
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
@@ -70,7 +70,7 @@ features = data.get("features", [])
 print("Records retrieved:", len(features))
 
 # 5. Save original API response
-timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 output_file = RAW_DIR / f"311_raw_{timestamp}.json"
 

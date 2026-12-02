@@ -25,3 +25,11 @@ models:
     columns:
       - name: district_label
         tests: [unique, not_null]
+  - name: mart_daily_volume_weather
+    columns:
+      - name: opened_date
+        tests: [unique, not_null]
+      - name: requests
+        tests: [not_null]
+      - name: precip_in
+        tests: [not_null]
