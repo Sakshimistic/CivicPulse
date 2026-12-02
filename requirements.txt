@@ -4,3 +4,4 @@ python-dotenv
 pyarrow
 pyproj
 pytest
+shapely
