@@ -39,4 +39,4 @@ python dbt/run_dbt.py docs serve
 ## Notes
 
 - The marts apply the same rules as `docs/sql_queries.md`: window cohort, complete months, mature cohort for resolution time.
-- CI runs `dbt parse` to validate models and references without a database. Full `dbt build` runs locally, because the source data is not stored in git.
+- Run `python dbt/run_dbt.py build` locally. The source data is not stored in git.
