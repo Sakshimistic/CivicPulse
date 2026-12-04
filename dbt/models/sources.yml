@@ -85,4 +85,17 @@ sources:
                   arguments:
                     to: source('warehouse', 'dim_date')
                     field: date_key
+      - name: dim_district_demographics
+        description: District population and housing, area-apportioned from Census ACS block groups.
+        columns:
+          - name: district_key
+            tests:
+              - unique
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('warehouse', 'dim_council_district')
+                    field: district_key
+          - name: population
+            tests: [not_null]
       - name: etl_load_log

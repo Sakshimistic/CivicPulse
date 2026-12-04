@@ -27,6 +27,7 @@ DATA_FILE = Path("data/processed/311/311_enriched.parquet")
 RAW_ROOT = Path("data/raw/311")
 DISTRICT_GEO_FILE = Path("data/processed/311/311_district_geo.parquet")
 NOAA_DIR = Path("data/raw/noaa")
+DEMOGRAPHICS_FILE = Path("data/processed/census/district_demographics.csv")
 
 CHANNEL_LABELS = {
     "voice_in": "Phone (inbound)", "voice_out": "Phone (outbound)", "web": "Web",
@@ -172,6 +173,9 @@ def main():
         sys.exit("district_geo missing for some rows; run transformations/pandas/assign_districts_311.py")
     df["district_geo_key"] = df["district_geo_key"].astype(int)
     dim_weather = build_dim_weather()
+    dim_demographics = pd.read_csv(DEMOGRAPHICS_FILE).rename(columns={"district": "district_key"})
+    dim_demographics["source"] = "Census ACS 5-year 2024, block groups apportioned by area"
+    dim_demographics = dim_demographics.drop(columns=["district_area_sq_mi"])
 
     fact_cols = {
         "case_id": "case_id", "objectid": "objectid",
@@ -197,7 +201,7 @@ def main():
         for table, frame in [
             ("dim_date", dim_date), ("dim_department", dim_department), ("dim_issue_type", dim_issue),
             ("dim_council_district", dim_district), ("dim_source_channel", dim_channel),
-            ("dim_weather_daily", dim_weather),
+            ("dim_weather_daily", dim_weather), ("dim_district_demographics", dim_demographics),
             ("fact_service_request", fact),
         ]:
             script.append(copy_command(table, list(frame.columns), write_csv(frame, folder, table)))
@@ -235,7 +239,8 @@ def main():
     print("Loaded fact rows:", loaded)
     print("Open requests:", open_n)
     print(f"Median resolution hours (window cohort): SQL {median_sql:.3f} | pandas {median_pd:.3f}")
-    for table in ("dim_date", "dim_department", "dim_issue_type", "dim_council_district", "dim_source_channel", "dim_weather_daily"):
+    for table in ("dim_date", "dim_department", "dim_issue_type", "dim_council_district", "dim_source_channel", "dim_weather_daily",
+                  "dim_district_demographics"):
         print(table, query(DBNAME, f"SELECT count(*) FROM civicpulse.{table}"))
 
 

@@ -33,3 +33,9 @@ models:
         tests: [not_null]
       - name: precip_in
         tests: [not_null]
+  - name: mart_district_rates
+    columns:
+      - name: district_label
+        tests: [unique, not_null]
+      - name: requests_per_1000
+        tests: [not_null]

@@ -75,6 +75,17 @@ CREATE TABLE dim_weather_daily (
     had_fog         boolean
 );
 
+-- District population and housing, estimated from Census ACS 5-year block groups (2020-2024) by area overlap.
+CREATE TABLE dim_district_demographics (
+    district_key        smallint PRIMARY KEY REFERENCES dim_council_district (district_key),
+    population          integer NOT NULL CHECK (population > 0),
+    households          integer NOT NULL,
+    renter_households   integer NOT NULL,
+    renter_share_pct    numeric(5, 1) NOT NULL,
+    approx_median_household_income integer,   -- household-weighted average of block-group medians (approximation)
+    source              text NOT NULL
+);
+
 -- ---------------------------------------------------------------------------
 -- Fact table
 -- ---------------------------------------------------------------------------

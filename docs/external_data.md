@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | Council district boundaries (10 polygons) | City of San Antonio GIS open data, ArcGIS Feature Service `CouncilDistricts` (layer edited 2026-11-29) | Public, no key | `ingestion/fetch_gis_districts.py` | `data/raw/gis/` |
 | Daily weather, San Antonio International Airport (GHCN-Daily station USW00012921) | NOAA NCEI Access Data Service | Public, no key | `ingestion/fetch_noaa.py` | `data/raw/noaa/` |
-| Population and income by tract (Census ACS 5-year) | US Census Bureau API | Needs a free API key | not yet built | planned |
+| Population, income and renter households (Census ACS 5-year 2024, block groups) plus 2020 block-group boundaries | US Census Bureau API and TIGERweb | Free API key in `.env` as `CENSUS_API_KEY` | `ingestion/fetch_census.py` | `data/raw/census/` |
 
 Council member names in the boundary layer are not downloaded. Raw files and manifests are kept out of git like the other data.
 
@@ -43,6 +43,29 @@ Daily precipitation, max and min temperature and wind are loaded to `dim_weather
 
 Method and code: `analytics/trends/weather_effects.py`. Output: `data/interim/eda/weather_effects.csv`.
 
+## Census and per-capita rates
+
+`transformations/pandas/district_demographics.py` splits each block group's counts across the districts it overlaps, in proportion to overlapping area (people are assumed evenly spread inside a block group). Check: 1,495,226 people fall inside the ten districts, in line with the size of San Antonio, and every district has 136,000 to 157,000 people, as equal-population redistricting intends. 27.7% of the county population is outside the city districts.
+
+Poverty is published only for tracts, so it is not used. Median income cannot be summed, so each district value is a household-weighted average of block-group medians, an approximation.
+
+Requests per 1,000 residents, window cohort (about one year), by district (`mart_district_rates`):
+
+| District | Requests per 1,000 | Median income (approx.) |
+|---|---|---|
+| 5 | 496 | $45,495 |
+| 1 | 485 | $65,228 |
+| 3 | 435 | $59,718 |
+| 2 | 428 | $62,422 |
+| 4 | 353 | $68,199 |
+| 7 | 311 | $71,762 |
+| 10 | 270 | $85,072 |
+| 6 | 238 | $75,983 |
+| 9 | 165 | $103,094 |
+| 8 | 162 | $79,218 |
+
+**Reading this carefully.** Request rates are about three times higher in the lowest-income district than in the highest. The gap remains when only resident-initiated channels (phone and web) are counted: 425 against 144 per 1,000 in Districts 5 and 9, a correlation of -0.87 with income across the ten districts. Possible explanations are more problems per household, older housing, or different reliance on 311. The data cannot separate them. With only ten districts this is a rough pattern, not proof about individuals, and a higher rate means more requests, not necessarily more need or worse service. This also says nothing yet about whether response times differ by district. That is a separate question for the analytics phase.
+
 ## Still needed
 
-Census ACS needs a free key (https://api.census.gov/data/key_signup.html). With it, requests can be shown per 1,000 residents by district and tract, which is the fair way to compare areas.
+Poverty rates (tract level) and a tract-level view are possible extensions. A district-level response-time comparison is the natural next question.
