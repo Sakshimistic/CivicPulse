@@ -1,9 +1,13 @@
-requests
+fastapi
+httpx
+matplotlib
 pandas
-python-dotenv
+psycopg2-binary
 pyarrow
 pyproj
 pytest
-shapely
-matplotlib
+python-dotenv
+requests
 scipy
+shapely
+uvicorn
