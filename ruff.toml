@@ -1,3 +1,7 @@
 line-length = 130
 extend-exclude = ["data", ".venv"]
 target-version = "py39"
+
+[lint.per-file-ignores]
+# FastAPI evaluates annotations at runtime; Python 3.9 needs typing.List / Optional there
+"api/*.py" = ["UP006", "UP007", "UP035", "UP045", "FA100"]

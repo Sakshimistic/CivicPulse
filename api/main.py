@@ -11,14 +11,16 @@ Design rules
   * Every response carries the caveats that apply to it, so numbers are not read out of context.
   * This is a portfolio case study on public data. It is not an official City of San Antonio service.
 """
+from pathlib import Path
 from typing import Optional
 
 import psycopg2
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from api import db
+from api.dashboard import router as dashboard_router
 from assistant.ask import ask as assistant_ask
 
 app = FastAPI(
@@ -28,6 +30,7 @@ app = FastAPI(
                  "Independent portfolio project; not affiliated with or endorsed by the City of San Antonio."),
 )
 
+app.include_router(dashboard_router)
 M = db.SCHEMA
 COHORT = "Requests opened inside the layer's one-year reporting window."
 ASSOCIATION = "Association only: these figures do not show why a difference exists."
@@ -58,8 +61,8 @@ def monthly_volume():
 
 
 @app.get("/volume/daily", tags=["volume"])
-def daily_volume(start: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD"),  # noqa: FA100
-                 end: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD")):  # noqa: FA100
+def daily_volume(start: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD"),
+                 end: Optional[str] = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="YYYY-MM-DD")):
     """Daily requests with that day's airport weather."""
     rows = db.fetch(
         f"select * from {M}.mart_daily_volume_weather "
@@ -119,3 +122,16 @@ class Question(BaseModel):
 def ask(body: Question):
     """Answer from a fixed catalog of verified queries. Returns the answer, caveats, the SQL that ran and the rows."""
     return assistant_ask(body.question)
+
+
+STATIC = Path(__file__).parent / "static"
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(STATIC / "dashboard.html")
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/dashboard")

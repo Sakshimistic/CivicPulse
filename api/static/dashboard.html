@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CivicPulse Dashboard</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1c2330; --muted: #5d6676; --line: #dfe3ea;
+    --accent: #2b6cb0; --accent-soft: #dbe8f6; --warn: #b45309; --bar: #4a7fb5; --bar2: #c9d7e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141b; --card: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2a3340;
+      --accent: #7fb2e8; --accent-soft: #1f3249; --warn: #f0b266; --bar: #6aa3da; --bar2: #2c3b4f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141b; --card: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2a3340;
+    --accent: #7fb2e8; --accent-soft: #1f3249; --warn: #f0b266; --bar: #6aa3da; --bar2: #2c3b4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 14px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
+  .status { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #2f9e61; display: inline-block; }
+  .dot.err { background: #c0392b; }
+  button, select, input[type=date], summary { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
+  details { position: relative; }
+  details summary { cursor: pointer; list-style: none; min-width: 140px; }
+  details .menu { position: absolute; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 240px; overflow: auto; min-width: 220px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  details .menu label { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; padding: 2px 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .kpi .v { font-size: 28px; font-weight: 650; letter-spacing: -0.5px; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .wide { grid-column: 1 / -1; }
+  .row { display: grid; grid-template-columns: 150px 1fr 84px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+  .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track { background: var(--bar2); border-radius: 4px; height: 14px; overflow: hidden; }
+  .fill { background: var(--bar); height: 100%; border-radius: 4px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tabs { display: inline-flex; gap: 4px; float: right; }
+  .tabs button { padding: 2px 9px; font-size: 12px; }
+  .tabs button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .tag { font-size: 11px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
+  svg text { fill: var(--muted); font-size: 10px; }
+  .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 18px; line-height: 1.6; }
+  @media (max-width: 520px) { .row { grid-template-columns: 110px 1fr 70px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>CivicPulse: San Antonio 311</h1>
+      <p class="sub">Independent portfolio project on public data. Not an official City dashboard.</p>
+    </div>
+    <div class="status">
+      <span><span class="dot" id="dot"></span> <span id="stamp">loading…</span></span>
+      <label style="flex-direction:row;align-items:center;gap:4px;color:var(--muted)"><input type="checkbox" id="auto" checked> auto-refresh (60 s)</label>
+      <button id="refresh" type="button">Refresh now</button>
+    </div>
+  </header>
+
+  <section class="filters" aria-label="Filters">
+    <label>From <input type="date" id="start"></label>
+    <label>To <input type="date" id="end"></label>
+    <label>District <details id="f-district"><summary>All districts</summary><div class="menu"></div></details></label>
+    <label>Department <details id="f-department"><summary>All departments</summary><div class="menu"></div></details></label>
+    <label>Category <details id="f-category"><summary>All categories</summary><div class="menu"></div></details></label>
+    <button id="reset" type="button">Reset</button>
+  </section>
+
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="grid">
+    <div class="card wide">
+      <div class="tabs" role="group" aria-label="Trend grain">
+        <button type="button" data-grain="month" aria-pressed="true">Month</button>
+        <button type="button" data-grain="day" aria-pressed="false">Day</button>
+      </div>
+      <h2>Requests opened over time</h2>
+      <p class="sub" id="trend-sub"></p>
+      <div id="trend"></div>
+    </div>
+    <div class="card"><div class="tabs" role="group" aria-label="District measure">
+        <button type="button" data-measure="requests" aria-pressed="true">Requests</button>
+        <button type="button" data-measure="per_1000" aria-pressed="false">Per 1,000</button></div>
+      <h2>By council district</h2><p class="sub" id="district-sub"></p><div id="district"></div></div>
+    <div class="card"><h2>By department</h2><p class="sub">Requests opened</p><div id="department"></div></div>
+    <div class="card"><h2>By category</h2><p class="sub">Requests opened</p><div id="category"></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>Median hours to close, by category <span class="tag">filters don't apply</span></h2>
+      <p class="sub">Citywide, requests opened before 2026-08-01 so slow cases have had time to close.</p><div id="resolution"></div></div>
+    <div class="card"><h2>Open backlog by age <span class="tag">filters don't apply</span></h2>
+      <p class="sub">All requests open at extraction time.</p><div id="backlog"></div></div>
+  </section>
+
+  <footer>
+    <strong>Read with care.</strong> Data: San Antonio 311 layer, one fixed window (2025-11-07 to 2026-11-06), extracted as a snapshot. "Live" means this page reads
+    the warehouse on every refresh; new city data appears only when the pipeline is re-run. The first and last months are partial.
+    District comparisons show association only: a higher rate means more requests, not necessarily more need or worse service.
+    Median close time is elapsed time, not a service-quality verdict. A likely system outage around 2025-12-05 to 07 shows as a dip (unconfirmed).
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 }));
+const state = { grain: "month", measure: "requests", last: {} };
+const multi = { district: [], department: [], category: [] };
+
+function query(extra = {}) {
+  const p = new URLSearchParams();
+  if ($("start").value) p.set("start", $("start").value);
+  if ($("end").value) p.set("end", $("end").value);
+  for (const k of Object.keys(multi)) multi[k].forEach((v) => p.append(k, v));
+  for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  return p.toString();
+}
+async function get(path) {
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+function bars(el, rows, key, labelKey = "label") {
+  if (!rows.length) { el.innerHTML = '<div class="empty">No requests match these filters.</div>'; return; }
+  const max = Math.max(...rows.map((r) => Number(r[key]) || 0)) || 1;
+  el.innerHTML = rows.map((r) => `<div class="row"><span class="name" title="${esc(r[labelKey])}">${esc(r[labelKey])}</span>
+    <span class="track"><span class="fill" style="display:block;width:${(100 * (Number(r[key]) || 0) / max).toFixed(1)}%"></span></span>
+    <span class="num">${fmt(r[key])}</span></div>`).join("");
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function trendChart(rows) {
+  const el = $("trend");
+  if (!rows.length) { el.innerHTML = '<div class="empty">No requests match these filters.</div>'; return; }
+  const W = 1100, H = 240, L = 46, B = 26, T = 8, n = rows.length;
+  const max = Math.max(...rows.map((r) => r.requests)) || 1;
+  const x = (i) => L + (n === 1 ? (W - L) / 2 : (i * (W - L - 8)) / (n - 1));
+  const y = (v) => T + (H - T - B) * (1 - v / max);
+  let out = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Requests opened over time">`;
+  for (let t = 0; t <= 4; t++) {
+    const v = (max * t) / 4;
+    out += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${fmt(Math.round(v))}</text>`;
+  }
+  if (state.grain === "month") {
+    const bw = Math.max(6, ((W - L) / n) * 0.62);
+    rows.forEach((r, i) => { const cx = L + ((i + 0.5) * (W - L)) / n;
+      out += `<rect x="${cx - bw / 2}" y="${y(r.requests)}" width="${bw}" height="${H - B - y(r.requests)}" fill="var(--bar)" rx="2"><title>${r.period}: ${fmt(r.requests)}</title></rect>
+              <text x="${cx}" y="${H - 10}" text-anchor="middle">${r.period.slice(2)}</text>`; });
+  } else {
+    out += `<polyline fill="none" stroke="var(--bar)" stroke-width="1.6" points="${rows.map((r, i) => x(i) + "," + y(r.requests)).join(" ")}"/>`;
+    const step = Math.ceil(n / 8);
+    rows.forEach((r, i) => { if (i % step === 0) out += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${r.period.slice(2)}</text>`;
+      out += `<circle cx="${x(i)}" cy="${y(r.requests)}" r="6" fill="transparent"><title>${r.period}: ${fmt(r.requests)}</title></circle>`; });
+  }
+  el.innerHTML = out + "</svg>";
+}
+
+async function loadAll() {
+  try {
+    const q = query();
+    const [k, t, d, dep, cat, res, bk] = await Promise.all([
+      get("/dash/kpis?" + q), get("/dash/trend?" + query({ grain: state.grain })), get("/dash/breakdown?" + query({ by: "district" })),
+      get("/dash/breakdown?" + query({ by: "department" })), get("/dash/breakdown?" + query({ by: "category" })),
+      state.last.res ? Promise.resolve(state.last.res) : get("/resolution/categories"),
+      state.last.bk ? Promise.resolve(state.last.bk) : get("/backlog"),
+    ]);
+    state.last.res = res; state.last.bk = bk;
+    $("kpis").innerHTML = [
+      ["Requests opened", fmt(k.requests), "in the selected period"],
+      ["Still open", fmt(k.open_requests), k.open_pct == null ? "" : k.open_pct + "% of selected requests"],
+      ["Average per day", fmt(k.avg_per_day), k.days + " days with requests"],
+      ["Busiest day", k.busiest_day ? fmt(k.busiest_day.requests) : "–", k.busiest_day ? k.busiest_day.day : ""],
+    ].map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${s}</div></div>`).join("");
+    trendChart(t.data);
+    $("trend-sub").textContent = t.note || "Requests opened per day";
+    const showRate = state.measure === "per_1000";
+    bars($("district"), showRate ? d.data.filter((r) => r.per_1000 != null).sort((a, b) => b.per_1000 - a.per_1000) : d.data, showRate ? "per_1000" : "requests");
+    $("district-sub").textContent = showRate ? "Requests per 1,000 residents in the period. Association only." : "Requests opened. Counts follow population.";
+    bars($("department"), dep.data, "requests");
+    bars($("category"), cat.data, "requests");
+    bars($("resolution"), res.data.map((r) => ({ label: r.category, v: r.median_hours })), "v");
+    bars($("backlog"), bk.data.map((r) => ({ label: r.age_bucket.replace(/^\d: /, ""), v: r.open_requests })), "v");
+    $("dot").className = "dot";
+    $("stamp").textContent = "updated " + new Date().toLocaleTimeString();
+  } catch (e) {
+    $("dot").className = "dot err";
+    $("stamp").textContent = "could not reach the API (" + e.message + ")";
+  }
+}
+
+function menu(name, values) {
+  const box = $("f-" + name), m = box.querySelector(".menu");
+  m.innerHTML = values.map((v) => `<label><input type="checkbox" value="${esc(v)}"> ${esc(v)}</label>`).join("");
+  m.addEventListener("change", () => {
+    multi[name] = [...m.querySelectorAll("input:checked")].map((i) => i.value);
+    box.querySelector("summary").textContent = multi[name].length ? multi[name].length + " selected" : "All " + name.replace(/y$/, "ie") + "s";
+    loadAll();
+  });
+}
+document.addEventListener("click", (e) => document.querySelectorAll("details[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+for (const id of ["start", "end"]) $(id).addEventListener("change", loadAll);
+$("refresh").onclick = () => { state.last = {}; loadAll(); };
+$("reset").onclick = () => { $("start").value = state.first; $("end").value = state.lastDay;
+  document.querySelectorAll(".menu input").forEach((i) => (i.checked = false));
+  for (const k of Object.keys(multi)) { multi[k] = []; $("f-" + k).querySelector("summary").textContent = "All " + k.replace(/y$/, "ie") + "s"; }
+  loadAll(); };
+document.querySelectorAll("[data-grain]").forEach((b) => (b.onclick = () => { state.grain = b.dataset.grain;
+  document.querySelectorAll("[data-grain]").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadAll(); }));
+document.querySelectorAll("[data-measure]").forEach((b) => (b.onclick = () => { state.measure = b.dataset.measure;
+  document.querySelectorAll("[data-measure]").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadAll(); }));
+setInterval(() => { if ($("auto").checked && !document.hidden) { state.last = {}; loadAll(); } }, 60000);
+
+(async () => {
+  try {
+    const f = await get("/dash/filters");
+    state.first = f.first_day; state.lastDay = f.last_day;
+    $("start").value = f.first_day; $("end").value = f.last_day; $("start").min = $("end").min = f.first_day; $("start").max = $("end").max = f.last_day;
+    menu("district", f.districts); menu("department", f.departments); menu("category", f.categories);
+  } catch (e) { /* loadAll reports the error */ }
+  loadAll();
+})();
+</script>
+</body>
+</html>

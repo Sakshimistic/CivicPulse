@@ -39,3 +39,11 @@ models:
         tests: [unique, not_null]
       - name: requests_per_1000
         tests: [not_null]
+  - name: mart_volume_cube
+    columns:
+      - name: opened_date
+        tests: [not_null]
+      - name: district_label
+        tests: [not_null]
+      - name: requests
+        tests: [not_null]
