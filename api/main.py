@@ -16,8 +16,10 @@ from typing import Optional
 import psycopg2
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from api import db
+from assistant.ask import ask as assistant_ask
 
 app = FastAPI(
     title="CivicPulse API",
@@ -107,3 +109,13 @@ def district(label: str):
     if not rows:
         raise HTTPException(status_code=404, detail="Unknown district label. See /districts for valid labels.")
     return payload(rows, [COHORT, ASSOCIATION])
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/ask", tags=["assistant"])
+def ask(body: Question):
+    """Answer from a fixed catalog of verified queries. Returns the answer, caveats, the SQL that ran and the rows."""
+    return assistant_ask(body.question)
