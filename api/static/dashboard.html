@@ -6,58 +6,71 @@
 <title>CivicPulse Dashboard</title>
 <style>
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --ink: #1c2330; --muted: #5d6676; --line: #dfe3ea;
-    --accent: #2b6cb0; --accent-soft: #dbe8f6; --warn: #b45309; --bar: #4a7fb5; --bar2: #c9d7e8;
+    --bg: #f4f6f9; --card: #ffffff; --ink: #1b2330; --muted: #5b6575; --line: #dde2ea; --accent: #1d4f8c; --accent-soft: #dce8f6;
+    /* intensity ramps: low -> high */
+    --blue-lo: #d6e6f7; --blue-hi: #174a85;
+    --warm-lo: #fde7c0; --warm-hi: #b3261e;
+    --teal-lo: #d3efe6; --teal-hi: #0b6b58;
+    --empty: #eef1f5; --pick: #111827;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0f141b; --card: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2a3340;
-      --accent: #7fb2e8; --accent-soft: #1f3249; --warn: #f0b266; --bar: #6aa3da; --bar2: #2c3b4f;
+      --bg: #0e131a; --card: #161d27; --ink: #e8ecf2; --muted: #9ba6b7; --line: #283241; --accent: #86b8ec; --accent-soft: #1d3149;
+      --blue-lo: #223a55; --blue-hi: #8cc2ff; --warm-lo: #4a3a1d; --warm-hi: #ff8a7a; --teal-lo: #1c3d37; --teal-hi: #67e0c0;
+      --empty: #1d2530; --pick: #f3f6fb;
     }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0f141b; --card: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2a3340;
-    --accent: #7fb2e8; --accent-soft: #1f3249; --warn: #f0b266; --bar: #6aa3da; --bar2: #2c3b4f;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 22px; margin: 0; }
-  h2 { font-size: 14px; margin: 0 0 2px; }
-  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
   header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; }
   .status { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #2f9e61; display: inline-block; }
   .dot.err { background: #c0392b; }
-  button, select, input[type=date], summary { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  button, input[type=date], summary { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
   button { cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  button:hover, summary:hover { border-color: var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   .filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 3px; }
   details { position: relative; }
   details summary { cursor: pointer; list-style: none; min-width: 140px; }
-  details .menu { position: absolute; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 240px; overflow: auto; min-width: 220px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  details .menu { position: absolute; z-index: 5; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 240px; overflow: auto; min-width: 220px; }
   details .menu label { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; padding: 2px 0; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin-bottom: 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .chip { background: var(--accent-soft); color: var(--accent); border-radius: 14px; padding: 2px 4px 2px 10px; display: inline-flex; gap: 4px; align-items: center; }
+  .chip button { border: 0; background: transparent; color: inherit; padding: 0 6px; font-size: 15px; line-height: 1; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .kpi .v { font-size: 28px; font-weight: 650; letter-spacing: -0.5px; }
   .kpi .l { color: var(--muted); font-size: 12px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-bottom: 12px; }
   .wide { grid-column: 1 / -1; }
-  .row { display: grid; grid-template-columns: 150px 1fr 84px; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0; }
+  .insight { background: var(--accent-soft); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 13px; margin: 6px 0 10px; }
+  .row { display: grid; grid-template-columns: 150px 1fr 74px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; padding: 2px 4px; border-radius: 6px; border: 1px solid transparent; }
+  .row.click { cursor: pointer; }
+  .row.click:hover { background: var(--empty); }
+  .row.sel { border-color: var(--pick); background: var(--empty); }
   .row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .track { background: var(--bar2); border-radius: 4px; height: 14px; overflow: hidden; }
-  .fill { background: var(--bar); height: 100%; border-radius: 4px; }
+  .track { background: var(--empty); border-radius: 4px; height: 14px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .tabs { display: inline-flex; gap: 4px; float: right; }
   .tabs button { padding: 2px 9px; font-size: 12px; }
   .tabs button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); }
-  .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .tag { font-size: 11px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
+  .tag { font-size: 11px; background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 1px 8px; margin-left: 6px; font-weight: 400; }
+  .legend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend .bar { height: 8px; width: 120px; border-radius: 4px; }
   svg text { fill: var(--muted); font-size: 10px; }
+  svg .pick { stroke: var(--pick); stroke-width: 2; }
+  svg [data-tip] { cursor: pointer; }
   .empty { color: var(--muted); padding: 24px 0; text-align: center; }
+  #tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; display: none; white-space: nowrap; }
   footer { color: var(--muted); font-size: 12px; margin-top: 18px; line-height: 1.6; }
-  @media (max-width: 520px) { .row { grid-template-columns: 110px 1fr 70px; } }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 520px) { .row { grid-template-columns: 105px 1fr 64px; } }
 </style>
 </head>
 <body>
@@ -65,11 +78,10 @@
   <header>
     <div>
       <h1>CivicPulse: San Antonio 311</h1>
-      <p class="sub">Independent portfolio project on public data. Not an official City dashboard.</p>
+      <p class="sub" style="margin:2px 0 0">Independent portfolio project on public data. Not an official City dashboard.</p>
     </div>
     <div class="status">
       <span><span class="dot" id="dot"></span> <span id="stamp">loading…</span></span>
-      <label style="flex-direction:row;align-items:center;gap:4px;color:var(--muted)"><input type="checkbox" id="auto" checked> auto-refresh (60 s)</label>
       <button id="refresh" type="button">Refresh now</button>
     </div>
   </header>
@@ -80,158 +92,273 @@
     <label>District <details id="f-district"><summary>All districts</summary><div class="menu"></div></details></label>
     <label>Department <details id="f-department"><summary>All departments</summary><div class="menu"></div></details></label>
     <label>Category <details id="f-category"><summary>All categories</summary><div class="menu"></div></details></label>
-    <button id="reset" type="button">Reset</button>
+    <button id="reset" type="button">Reset all</button>
   </section>
+  <div class="chips" id="chips"></div>
 
   <section class="kpis" id="kpis" aria-live="polite"></section>
 
   <section class="grid">
     <div class="card wide">
-      <div class="tabs" role="group" aria-label="Trend grain">
-        <button type="button" data-grain="month" aria-pressed="true">Month</button>
-        <button type="button" data-grain="day" aria-pressed="false">Day</button>
-      </div>
-      <h2>Requests opened over time</h2>
-      <p class="sub" id="trend-sub"></p>
-      <div id="trend"></div>
+      <h2>When are requests opened? <span class="tag">click a month or a day to filter</span></h2>
+      <p class="sub">Darker colour = more requests. Months are bars; each small square below is one day (columns are weeks, rows are Mon to Sun).</p>
+      <div class="insight" id="time-insight"></div>
+      <div id="months"></div>
+      <div class="scroll" id="heat" style="margin-top:6px"></div>
+      <div class="legend"><span>fewer</span><span class="bar" style="background:linear-gradient(90deg,var(--blue-lo),var(--blue-hi))"></span><span>more requests</span></div>
     </div>
-    <div class="card"><div class="tabs" role="group" aria-label="District measure">
+
+    <div class="card">
+      <div class="tabs" role="group" aria-label="District measure">
         <button type="button" data-measure="requests" aria-pressed="true">Requests</button>
         <button type="button" data-measure="per_1000" aria-pressed="false">Per 1,000</button></div>
-      <h2>By council district</h2><p class="sub" id="district-sub"></p><div id="district"></div></div>
-    <div class="card"><h2>By department</h2><p class="sub">Requests opened</p><div id="department"></div></div>
-    <div class="card"><h2>By category</h2><p class="sub">Requests opened</p><div id="category"></div></div>
+      <h2>By council district</h2><p class="sub" id="district-sub"></p>
+      <div class="insight" id="district-insight"></div><div id="district"></div>
+      <div class="legend"><span>fewer</span><span class="bar" style="background:linear-gradient(90deg,var(--blue-lo),var(--blue-hi))"></span><span>more</span></div>
+    </div>
+    <div class="card"><h2>By department</h2><p class="sub">Click a bar to filter. Who handles the request.</p>
+      <div class="insight" id="department-insight"></div><div id="department"></div></div>
+    <div class="card"><h2>By category</h2><p class="sub">Click a bar to filter. What the request is about.</p>
+      <div class="insight" id="category-insight"></div><div id="category"></div></div>
   </section>
 
   <section class="grid">
     <div class="card"><h2>Median hours to close, by category <span class="tag">filters don't apply</span></h2>
-      <p class="sub">Citywide, requests opened before 2026-08-01 so slow cases have had time to close.</p><div id="resolution"></div></div>
+      <p class="sub">Redder = slower (colour uses a log scale so smaller differences stay visible; bar length is linear). Citywide, requests opened before 2026-08-01 so slow cases have had time to close.</p><div id="resolution"></div></div>
     <div class="card"><h2>Open backlog by age <span class="tag">filters don't apply</span></h2>
-      <p class="sub">All requests open at extraction time.</p><div id="backlog"></div></div>
+      <p class="sub">Redder = older. All requests still open at extraction time.</p>
+      <div class="insight" id="backlog-insight"></div><div id="backlog"></div></div>
   </section>
 
   <footer>
-    <strong>Read with care.</strong> Data: San Antonio 311 layer, one fixed window (2025-11-07 to 2026-11-06), extracted as a snapshot. "Live" means this page reads
-    the warehouse on every refresh; new city data appears only when the pipeline is re-run. The first and last months are partial.
+    <strong>Read with care.</strong> Data: San Antonio 311 layer, one fixed window (2025-11-07 to 2026-11-06), extracted as a snapshot. This page re-reads the warehouse
+    hourly (or when you press Refresh now); new city data appears only when the pipeline is re-run. The first and last months are partial.
     District comparisons show association only: a higher rate means more requests, not necessarily more need or worse service.
-    Median close time is elapsed time, not a service-quality verdict. A likely system outage around 2025-12-05 to 07 shows as a dip (unconfirmed).
+    Median close time is elapsed time, not a service-quality verdict. The pale gap around 2025-12-05 to 07 is a likely system outage (unconfirmed).
   </footer>
 </main>
+<div id="tip"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => (n == null ? "–" : Number(n).toLocaleString("en-US", { maximumFractionDigits: 1 }));
-const state = { grain: "month", measure: "requests", last: {} };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const state = { measure: "requests", cache: {}, first: null, last: null, loadedAt: 0 };
 const multi = { district: [], department: [], category: [] };
+const NAMES = { district: "district", department: "department", category: "category" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function query(extra = {}) {
+/* ---------- colour ramps: read from CSS so light and dark mode both work ---------- */
+function hex(c) { c = c.trim().replace("#", ""); return [0, 2, 4].map((i) => parseInt(c.substr(i, 2), 16)); }
+function ramp(name, t) {
+  const cs = getComputedStyle(document.documentElement);
+  const a = hex(cs.getPropertyValue(`--${name}-lo`)), b = hex(cs.getPropertyValue(`--${name}-hi`));
+  t = Math.max(0, Math.min(1, t));
+  return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",") + ")";
+}
+
+/* ---------- query building ---------- */
+function params(skip) {
   const p = new URLSearchParams();
   if ($("start").value) p.set("start", $("start").value);
   if ($("end").value) p.set("end", $("end").value);
-  for (const k of Object.keys(multi)) multi[k].forEach((v) => p.append(k, v));
-  for (const [k, v] of Object.entries(extra)) p.set(k, v);
-  return p.toString();
+  for (const k of Object.keys(multi)) if (k !== skip) multi[k].forEach((v) => p.append(k, v));
+  return p;
 }
-async function get(path) {
-  const r = await fetch(path);
+async function get(path, p) {
+  const r = await fetch(path + (p ? "?" + p.toString() : ""));
   if (!r.ok) throw new Error(path + " " + r.status);
   return r.json();
 }
-function bars(el, rows, key, labelKey = "label") {
-  if (!rows.length) { el.innerHTML = '<div class="empty">No requests match these filters.</div>'; return; }
-  const max = Math.max(...rows.map((r) => Number(r[key]) || 0)) || 1;
-  el.innerHTML = rows.map((r) => `<div class="row"><span class="name" title="${esc(r[labelKey])}">${esc(r[labelKey])}</span>
-    <span class="track"><span class="fill" style="display:block;width:${(100 * (Number(r[key]) || 0) / max).toFixed(1)}%"></span></span>
-    <span class="num">${fmt(r[key])}</span></div>`).join("");
-}
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function trendChart(rows) {
-  const el = $("trend");
+/* ---------- tooltips (one shared element, no per-point browser tooltips) ---------- */
+const tip = $("tip");
+document.addEventListener("mousemove", (e) => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.textContent = t.dataset.tip;
+  tip.style.display = "block";
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+  tip.style.top = e.clientY + 14 + "px";
+});
+
+/* ---------- interactions ---------- */
+function toggleValue(dim, value) {
+  const i = multi[dim].indexOf(value);
+  if (i >= 0) multi[dim].splice(i, 1); else multi[dim].push(value);
+  syncMenu(dim);
+  loadAll();
+}
+function setRange(s, e) {
+  const same = $("start").value === s && $("end").value === e;
+  $("start").value = same ? state.first : s;
+  $("end").value = same ? state.last : e;
+  loadAll();
+}
+function syncMenu(dim) {
+  const box = $("f-" + dim);
+  box.querySelectorAll(".menu input").forEach((i) => (i.checked = multi[dim].includes(i.value)));
+  box.querySelector("summary").textContent = multi[dim].length ? multi[dim].length + " selected" : "All " + dim.replace(/y$/, "ie") + "s";
+}
+document.addEventListener("click", (e) => {
+  document.querySelectorAll("details[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; });
+  const el = e.target.closest("[data-dim]");
+  if (el) toggleValue(el.dataset.dim, el.dataset.val);
+  const m = e.target.closest("[data-range]");
+  if (m) { const [s, en] = m.dataset.range.split("|"); setRange(s, en); }
+  const rm = e.target.closest("[data-remove]");
+  if (rm) { const [d, v] = rm.dataset.remove.split("|"); if (d === "date") { $("start").value = state.first; $("end").value = state.last; loadAll(); } else toggleValue(d, v); }
+});
+
+/* ---------- rendering helpers ---------- */
+function bars(el, rows, key, { dim = null, ramp: rampName = "blue", fmtv = fmt, log = false, shade = null } = {}) {
   if (!rows.length) { el.innerHTML = '<div class="empty">No requests match these filters.</div>'; return; }
-  const W = 1100, H = 240, L = 46, B = 26, T = 8, n = rows.length;
-  const max = Math.max(...rows.map((r) => r.requests)) || 1;
-  const x = (i) => L + (n === 1 ? (W - L) / 2 : (i * (W - L - 8)) / (n - 1));
-  const y = (v) => T + (H - T - B) * (1 - v / max);
-  let out = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Requests opened over time">`;
-  for (let t = 0; t <= 4; t++) {
-    const v = (max * t) / 4;
-    out += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 3}" text-anchor="end">${fmt(Math.round(v))}</text>`;
-  }
-  if (state.grain === "month") {
-    const bw = Math.max(6, ((W - L) / n) * 0.62);
-    rows.forEach((r, i) => { const cx = L + ((i + 0.5) * (W - L)) / n;
-      out += `<rect x="${cx - bw / 2}" y="${y(r.requests)}" width="${bw}" height="${H - B - y(r.requests)}" fill="var(--bar)" rx="2"><title>${r.period}: ${fmt(r.requests)}</title></rect>
-              <text x="${cx}" y="${H - 10}" text-anchor="middle">${r.period.slice(2)}</text>`; });
-  } else {
-    out += `<polyline fill="none" stroke="var(--bar)" stroke-width="1.6" points="${rows.map((r, i) => x(i) + "," + y(r.requests)).join(" ")}"/>`;
-    const step = Math.ceil(n / 8);
-    rows.forEach((r, i) => { if (i % step === 0) out += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${r.period.slice(2)}</text>`;
-      out += `<circle cx="${x(i)}" cy="${y(r.requests)}" r="6" fill="transparent"><title>${r.period}: ${fmt(r.requests)}</title></circle>`; });
-  }
-  el.innerHTML = out + "</svg>";
+  const vals = rows.map((r) => Number(r[key]) || 0), max = Math.max(...vals) || 1, min = Math.min(...vals);
+  el.innerHTML = rows.map((r, i) => {
+    const sel = dim && multi[dim].includes(r.label);
+    let t = max === min ? 1 : log ? Math.log(1 + vals[i]) / Math.log(1 + max) : (vals[i] - min) / (max - min);
+    if (shade) t = shade[i];
+    return `<div class="row ${dim ? "click" : ""} ${sel ? "sel" : ""}" ${dim ? `data-dim="${dim}" data-val="${esc(r.label)}"` : ""} data-tip="${esc(r.label)}: ${fmtv(vals[i])}${dim ? " (click to filter)" : ""}">
+      <span class="name">${esc(r.label)}</span>
+      <span class="track"><span class="fill" style="display:block;width:${Math.max(1.5, (100 * vals[i]) / max).toFixed(1)}%;background:${ramp(rampName, 0.15 + 0.85 * t)}"></span></span>
+      <span class="num">${fmtv(vals[i])}</span></div>`;
+  }).join("");
+}
+function share(rows, key) {
+  const total = rows.reduce((s, r) => s + (Number(r[key]) || 0), 0), top = rows[0];
+  return { total, top, pct: total ? (100 * top[key]) / total : 0 };
 }
 
+function timeCharts(days) {
+  // months (bars) built from the daily series
+  const byMonth = {};
+  days.forEach((d) => { const m = d.period.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + d.requests; });
+  const months = Object.keys(byMonth).sort(), mvals = months.map((m) => byMonth[m]), mmax = Math.max(...mvals) || 1;
+  const sel = (s, e) => $("start").value === s && $("end").value === e;
+  const W = 1100, H = 190, L = 44, B = 24, T = 8, bw = ((W - L) / months.length) * 0.66;
+  let out = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Requests per month">`;
+  for (let t = 0; t <= 3; t++) { const v = (mmax * t) / 3, y = T + (H - T - B) * (1 - v / mmax);
+    out += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${fmt(Math.round(v))}</text>`; }
+  months.forEach((m, i) => {
+    const [yy, mm] = m.split("-").map(Number), last = new Date(yy, mm, 0).getDate();
+    const s = [state.first > `${m}-01` ? state.first : `${m}-01`, state.last < `${m}-${last}` ? state.last : `${m}-${String(last).padStart(2, "0")}`];
+    const cx = L + ((i + 0.5) * (W - L)) / months.length, h = (H - T - B) * (mvals[i] / mmax), y = H - B - h;
+    out += `<rect data-range="${s[0]}|${s[1]}" data-tip="${MONTHS[mm - 1]} ${yy}: ${fmt(mvals[i])} requests (click to filter)" x="${cx - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="3"
+            fill="${ramp("blue", 0.15 + 0.85 * (mvals[i] / mmax))}" class="${sel(s[0], s[1]) ? "pick" : ""}"/>
+            <text x="${cx}" y="${H - 8}" text-anchor="middle">${MONTHS[mm - 1]} ${String(yy).slice(2)}</text>`;
+  });
+  $("months").innerHTML = out + "</svg>";
+
+  // calendar heat map: one square per day, colour clipped at the 95th percentile so ordinary busy days are visible
+  const vals = days.map((d) => d.requests).sort((a, b) => a - b), p95 = vals[Math.floor(vals.length * 0.95)] || 1;
+  const map = new Map(days.map((d) => [d.period, d.requests]));
+  const start = new Date(state.first + "T00:00:00"), end = new Date(state.last + "T00:00:00");
+  const offset = (start.getDay() + 6) % 7, cell = 14, gap = 3, left = 28, top = 16;
+  const weeks = Math.ceil(((end - start) / 86400000 + offset + 1) / 7);
+  let svg = `<svg width="${left + weeks * (cell + gap)}" height="${top + 7 * (cell + gap)}" role="img" aria-label="Requests per day, calendar view">`;
+  ["Mon", "Wed", "Fri"].forEach((d, i) => (svg += `<text x="0" y="${top + i * 2 * (cell + gap) + 11}">${d}</text>`));
+  let lastLabel = -1;
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const idx = Math.round((d - start) / 86400000) + offset, wk = Math.floor(idx / 7), dow = idx % 7;
+    const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    if (d.getDate() <= 7 && dow === 0 && wk !== lastLabel) { svg += `<text x="${left + wk * (cell + gap)}" y="10">${MONTHS[d.getMonth()]}</text>`; lastLabel = wk; }
+    const v = map.get(iso), inRange = iso >= $("start").value && iso <= $("end").value;
+    const fill = v == null ? "var(--empty)" : ramp("blue", 0.1 + 0.9 * Math.min(1, v / p95));
+    svg += `<rect data-range="${iso}|${iso}" data-tip="${iso} (${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][dow]}): ${v == null ? "no requests" : fmt(v) + " requests"}"
+            x="${left + wk * (cell + gap)}" y="${top + dow * (cell + gap)}" width="${cell}" height="${cell}" rx="3" fill="${fill}" ${inRange ? "" : 'opacity="0.35"'}/>`;
+  }
+  $("heat").innerHTML = svg + "</svg>";
+  const top1 = days.reduce((a, b) => (b.requests > a.requests ? b : a), days[0]);
+  const wk = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0];
+  days.forEach((d) => { const w = (new Date(d.period + "T00:00:00").getDay() + 6) % 7; wk[w] += d.requests; wn[w]++; });
+  const avg = wk.map((v, i) => (wn[i] ? v / wn[i] : 0)), weekday = (avg.slice(0, 5).reduce((a, b) => a + b, 0) / 5), weekend = (avg[5] + avg[6]) / 2;
+  $("time-insight").textContent = days.length
+    ? `Busiest day: ${top1.period} (${fmt(top1.requests)} requests). A typical weekday brings ${fmt(Math.round(weekday))} requests; a typical weekend day about ${fmt(Math.round(weekend))}.`
+    : "No requests match these filters.";
+}
+
+function renderChips() {
+  const chips = [];
+  if ($("start").value !== state.first || $("end").value !== state.last)
+    chips.push(`<span class="chip">${$("start").value} to ${$("end").value}<button data-remove="date|" aria-label="Remove date filter">×</button></span>`);
+  for (const k of Object.keys(multi)) multi[k].forEach((v) => chips.push(`<span class="chip">${esc(v)}<button data-remove="${k}|${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`));
+  $("chips").innerHTML = chips.length ? "Showing: " + chips.join("") : "Showing everything. Click any bar, month or day to focus on it.";
+}
+
+/* ---------- load ---------- */
 async function loadAll() {
+  renderChips();
   try {
-    const q = query();
-    const [k, t, d, dep, cat, res, bk] = await Promise.all([
-      get("/dash/kpis?" + q), get("/dash/trend?" + query({ grain: state.grain })), get("/dash/breakdown?" + query({ by: "district" })),
-      get("/dash/breakdown?" + query({ by: "department" })), get("/dash/breakdown?" + query({ by: "category" })),
-      state.last.res ? Promise.resolve(state.last.res) : get("/resolution/categories"),
-      state.last.bk ? Promise.resolve(state.last.bk) : get("/backlog"),
+    const needStatic = !state.cache.res;
+    const [k, days, dis, dep, cat, res, bk] = await Promise.all([
+      get("/dash/kpis", params()),
+      get("/dash/trend", (() => { const p = params(); p.delete("start"); p.delete("end"); p.set("grain", "day"); return p; })()),
+      get("/dash/breakdown", (() => { const p = params("district"); p.set("by", "district"); return p; })()),
+      get("/dash/breakdown", (() => { const p = params("department"); p.set("by", "department"); return p; })()),
+      get("/dash/breakdown", (() => { const p = params("category"); p.set("by", "category"); return p; })()),
+      needStatic ? get("/resolution/categories") : state.cache.res,
+      needStatic ? get("/backlog") : state.cache.bk,
     ]);
-    state.last.res = res; state.last.bk = bk;
+    state.cache.res = res; state.cache.bk = bk; state.loadedAt = Date.now();
+
     $("kpis").innerHTML = [
       ["Requests opened", fmt(k.requests), "in the selected period"],
-      ["Still open", fmt(k.open_requests), k.open_pct == null ? "" : k.open_pct + "% of selected requests"],
+      ["Still open", fmt(k.open_requests), k.open_pct == null ? "" : k.open_pct + "% of the selected requests"],
       ["Average per day", fmt(k.avg_per_day), k.days + " days with requests"],
       ["Busiest day", k.busiest_day ? fmt(k.busiest_day.requests) : "–", k.busiest_day ? k.busiest_day.day : ""],
     ].map(([l, v, s]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="l">${s}</div></div>`).join("");
-    trendChart(t.data);
-    $("trend-sub").textContent = t.note || "Requests opened per day";
-    const showRate = state.measure === "per_1000";
-    bars($("district"), showRate ? d.data.filter((r) => r.per_1000 != null).sort((a, b) => b.per_1000 - a.per_1000) : d.data, showRate ? "per_1000" : "requests");
-    $("district-sub").textContent = showRate ? "Requests per 1,000 residents in the period. Association only." : "Requests opened. Counts follow population.";
-    bars($("department"), dep.data, "requests");
-    bars($("category"), cat.data, "requests");
-    bars($("resolution"), res.data.map((r) => ({ label: r.category, v: r.median_hours })), "v");
-    bars($("backlog"), bk.data.map((r) => ({ label: r.age_bucket.replace(/^\d: /, ""), v: r.open_requests })), "v");
+
+    timeCharts(days.data);
+
+    const rate = state.measure === "per_1000", dRows = rate ? dis.data.filter((r) => r.per_1000 != null).sort((a, b) => b.per_1000 - a.per_1000) : dis.data;
+    bars($("district"), dRows, rate ? "per_1000" : "requests", { dim: "district" });
+    $("district-sub").textContent = rate ? "Requests per 1,000 residents in the period. Association only, not need." : "Requests opened. Counts follow population size. Click a bar to filter.";
+    if (dRows.length) { const s = share(dRows, rate ? "per_1000" : "requests");
+      $("district-insight").textContent = rate ? `${s.top.label} has the most requests for its size: ${fmt(s.top.per_1000)} per 1,000 residents.`
+        : `${s.top.label} has the most requests: ${fmt(s.top.requests)} (${s.pct.toFixed(0)}% of all districts).`; } else $("district-insight").textContent = "";
+    bars($("department"), dep.data, "requests", { dim: "department" });
+    if (dep.data.length) { const s = share(dep.data, "requests"); $("department-insight").textContent = `${s.top.label} handles ${s.pct.toFixed(0)}% of requests (${fmt(s.top.requests)}).`; }
+    bars($("category"), cat.data, "requests", { dim: "category" });
+    if (cat.data.length) { const s = share(cat.data, "requests"); $("category-insight").textContent = `${s.top.label} is the most common topic: ${s.pct.toFixed(0)}% of requests.`; }
+
+    bars($("resolution"), res.data.map((r) => ({ label: r.category, v: r.median_hours })), "v", { ramp: "warm", fmtv: (v) => fmt(v) + " h", log: true });
+    const age = bk.data.map((r) => ({ label: r.age_bucket.replace(/^\d: /, ""), v: r.open_requests, o: +r.age_bucket[0] })).sort((a, b) => a.o - b.o);
+    bars($("backlog"), age, "v", { ramp: "warm", shade: age.map((_, i) => i / (age.length - 1)) });
+    const tot = age.reduce((s, r) => s + r.v, 0), old = age.filter((r) => /91-365|over 365/.test(r.label)).reduce((s, r) => s + r.v, 0);
+    $("backlog-insight").textContent = `${fmt(tot)} requests are still open; ${(100 * old / tot).toFixed(0)}% of them are more than 90 days old.`;
+
     $("dot").className = "dot";
-    $("stamp").textContent = "updated " + new Date().toLocaleTimeString();
+    $("stamp").textContent = "updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " · refreshes hourly";
   } catch (e) {
     $("dot").className = "dot err";
     $("stamp").textContent = "could not reach the API (" + e.message + ")";
   }
 }
 
+/* ---------- setup ---------- */
 function menu(name, values) {
   const box = $("f-" + name), m = box.querySelector(".menu");
   m.innerHTML = values.map((v) => `<label><input type="checkbox" value="${esc(v)}"> ${esc(v)}</label>`).join("");
-  m.addEventListener("change", () => {
-    multi[name] = [...m.querySelectorAll("input:checked")].map((i) => i.value);
-    box.querySelector("summary").textContent = multi[name].length ? multi[name].length + " selected" : "All " + name.replace(/y$/, "ie") + "s";
-    loadAll();
-  });
+  m.addEventListener("change", () => { multi[name] = [...m.querySelectorAll("input:checked")].map((i) => i.value); syncMenu(name); loadAll(); });
 }
-document.addEventListener("click", (e) => document.querySelectorAll("details[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
 for (const id of ["start", "end"]) $(id).addEventListener("change", loadAll);
-$("refresh").onclick = () => { state.last = {}; loadAll(); };
-$("reset").onclick = () => { $("start").value = state.first; $("end").value = state.lastDay;
-  document.querySelectorAll(".menu input").forEach((i) => (i.checked = false));
-  for (const k of Object.keys(multi)) { multi[k] = []; $("f-" + k).querySelector("summary").textContent = "All " + k.replace(/y$/, "ie") + "s"; }
-  loadAll(); };
-document.querySelectorAll("[data-grain]").forEach((b) => (b.onclick = () => { state.grain = b.dataset.grain;
-  document.querySelectorAll("[data-grain]").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadAll(); }));
+$("refresh").onclick = () => { state.cache = {}; loadAll(); };
+$("reset").onclick = () => { $("start").value = state.first; $("end").value = state.last;
+  for (const k of Object.keys(multi)) { multi[k] = []; syncMenu(k); } loadAll(); };
 document.querySelectorAll("[data-measure]").forEach((b) => (b.onclick = () => { state.measure = b.dataset.measure;
   document.querySelectorAll("[data-measure]").forEach((x) => x.setAttribute("aria-pressed", x === b)); loadAll(); }));
-setInterval(() => { if ($("auto").checked && !document.hidden) { state.last = {}; loadAll(); } }, 60000);
+
+/* hourly refresh only: no timers while the tab is hidden, and a catch-up refresh when it becomes visible after an hour or more */
+setInterval(() => { if (!document.hidden) { state.cache = {}; loadAll(); } }, 3600000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - state.loadedAt > 3600000) { state.cache = {}; loadAll(); } });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", loadAll);
 
 (async () => {
   try {
     const f = await get("/dash/filters");
-    state.first = f.first_day; state.lastDay = f.last_day;
-    $("start").value = f.first_day; $("end").value = f.last_day; $("start").min = $("end").min = f.first_day; $("start").max = $("end").max = f.last_day;
+    state.first = f.first_day; state.last = f.last_day;
+    $("start").value = f.first_day; $("end").value = f.last_day;
+    $("start").min = $("end").min = f.first_day; $("start").max = $("end").max = f.last_day;
     menu("district", f.districts); menu("department", f.departments); menu("category", f.categories);
   } catch (e) { /* loadAll reports the error */ }
   loadAll();
