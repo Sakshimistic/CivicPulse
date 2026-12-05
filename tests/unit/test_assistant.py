@@ -93,3 +93,8 @@ def test_word_order_does_not_matter(question, expected):
 
 def test_ties_are_refused_not_guessed():
     assert router.keyword_route("district department") is None
+
+
+def test_every_example_question_routes_to_its_own_entry():
+    for q in QUERIES:
+        assert router.keyword_route(q["example"]) == q["id"], q["example"]

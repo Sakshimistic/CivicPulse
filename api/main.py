@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from api import db
 from api.dashboard import router as dashboard_router
 from assistant.ask import ask as assistant_ask
+from assistant.ask import examples as assistant_examples
 
 app = FastAPI(
     title="CivicPulse API",
@@ -116,6 +117,12 @@ def district(label: str):
 
 class Question(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+
+
+@app.get("/ask/examples", tags=["assistant"])
+def ask_examples():
+    """Example questions the assistant can answer."""
+    return {"examples": assistant_examples()}
 
 
 @app.post("/ask", tags=["assistant"])

@@ -16,3 +16,8 @@ def ask(question):
     return {"answered": True, "router": how, "query_id": query_id, "title": entry["title"],
             "answer": entry["summary"](rows), "notes": entry["notes"], "sql": entry["sql"],
             "rows_returned": len(rows), "rows": rows[:25]}
+
+
+def examples():
+    """One example question per catalog entry, for the chat panel's suggestion buttons."""
+    return [q["example"] for q in QUERIES]

@@ -36,3 +36,7 @@ Fixed window and snapshot, partial first and last months, association-only distr
 ## Limits
 
 Local use only (no login). Charts are dependency-free SVG and HTML, so the page works offline from the local server.
+
+## Chat panel
+
+The "Ask a question" button (bottom right) opens the assistant described in `docs/assistant.md`. Suggestion buttons cover all 10 verified questions; typed questions go to `POST /ask`. Each reply shows which verified question it answered ("Answering: ..."), the caveats, a data table and the SQL used. Unmatched questions get a refusal, not a guess. Known limit: the keyword router can match on a single word, so an out-of-scope question such as "weather in Paris" is answered as the closest verified question (rain vs dry days); the "Answering:" line makes that visible.
